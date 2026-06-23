@@ -36,17 +36,17 @@ export class TicketService {
     return of(ticket).pipe(delay(200));
   }
 
-  addComment(id: number, text: string): Observable<TicketComment | undefined> {
+  addComment(id: number, text: string): Observable<Ticket | undefined> {
     const ticket = this.tickets.find((t) => t.id === id);
     if (!ticket) return of(undefined);
-
+  
     const comment: TicketComment = {
       id: crypto.randomUUID(),
-      author: MOCK_USERS.agent, 
+      author: MOCK_USERS.agent,
       text,
       createdAt: new Date().toISOString(),
     };
     ticket.comments.push(comment);
-    return of(comment).pipe(delay(200));
+    return of(ticket).pipe(delay(200));
   }
 }
