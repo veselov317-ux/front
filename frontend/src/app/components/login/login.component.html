@@ -1,0 +1,35 @@
+<div class="auth-shell">
+  <div class="auth-card">
+    <div class="auth-heading">
+      <h2>{{ isLogin() ? 'Вхід' : 'Реєстрація' }}</h2>
+      <p>{{ isLogin() ? 'Увійдіть, щоб продовжити.' : 'Створіть обліковий запис.' }}</p>
+    </div>
+
+    <form (submit)="handleSubmit($event)" novalidate>
+      <div class="field" *ngIf="!isLogin()">
+        <label for="fullName">Ім’я</label>
+        <input id="fullName" name="fullName" type="text" placeholder="Введіть ім’я" autocomplete="name" />
+      </div>
+
+      <div class="field">
+        <label for="email">Email</label>
+        <input id="email" name="email" type="email" placeholder="example@mail.com" autocomplete="email" required />
+      </div>
+
+      <div class="field">
+        <label for="password">Пароль</label>
+        <input id="password" name="password" type="password" placeholder="••••••••" autocomplete="current-password" required />
+      </div>
+
+      <div class="field" *ngIf="!isLogin()">
+        <label for="confirmPassword">Підтвердіть пароль</label>
+        <input id="confirmPassword" name="confirmPassword" type="password" placeholder="••••••••" autocomplete="new-password" />
+      </div>
+
+      <button type="submit" class="primary">{{ submitLabel() }}</button>
+    </form>
+
+    <p class="message" *ngIf="authMessage()">{{ authMessage() }}</p>
+    <button type="button" class="secondary" (click)="toggleMode()">{{ toggleButton() }}</button>
+  </div>
+</div>

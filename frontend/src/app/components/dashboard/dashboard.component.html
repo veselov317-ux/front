@@ -1,0 +1,172 @@
+<div class="dashboard-shell">
+  <div class="dashboard-topbar">
+    <div class="topbar-left">
+      <h2>Панель керування</h2>
+      <p *ngIf="userName">Привіт, {{ userName }}.</p>
+    </div>
+    <button class="logout" type="button" (click)="logout()">Вийти</button>
+  </div>
+
+  <p class="error" *ngIf="errorMessage()">{{ errorMessage() }}</p>
+
+  <div class="dashboard-content" *ngIf="!loading()">
+    <!-- Ліва колона: Фільтри -->
+    <aside class="sidebar">
+      <!-- Категорія статусу -->
+      <div class="filter-section">
+        <div class="filter-section-title">Статус</div>
+        <button *ngFor="let status of statuses"
+                class="filter-item"
+                [class.active]="selectedStatus() === status.id"
+                (click)="filterByStatus(status.id)">
+          <span class="filter-icon">📋</span>
+          <span class="filter-label">{{ status.name }}</span>
+          <span class="filter-count" *ngIf="status.id === 'ALL'">
+            {{ tickets().length }}
+          </span>
+          <span class="filter-count" *ngIf="status.id !== 'ALL'">
+            {{ tickets().filter(t => t.status === status.id).length }}
+          </span>
+        </button>
+      </div>
+
+      <!-- Категорії -->
+      <div class="filter-section">
+        <div class="filter-section-title">Категорії</div>
+        <button class="filter-item"
+                [class.active]="selectedCategoryId() === null"
+                (click)="filterByCategory(null)">
+          <span class="filter-icon">🏷️</span>
+          <span class="filter-label">Усі категорії</span>
+        </button>
+        <button *ngFor="let cat of categories()"
+                class="filter-item"
+                [class.active]="selectedCategoryId() === cat.id"
+                (click)="filterByCategory(cat.id)">
+          <span class="filter-icon">🏷️</span>
+          <span class="filter-label">{{ cat.name }}</span>
+        </button>
+      </div>
+    </aside>
+
+    <!-- Середня колона: Список тикетів -->
+    <div class="tickets-list-section">
+      <div class="search-box">
+        <input type="text"
+               placeholder="Пошук..."
+               [value]="searchQuery()"
+               (input)="onSearchChange($any($event).target.value)"
+               class="search-input">
+        <button class="search-icon">🔍</button>
+      </div>
+
+      <button class="create-ticket" type="button" (click)="toggleCreateTicket()">
+        ✓ Створити нове звернення
+      </button>
+
+      <div *ngIf="createTicketMode()" class="create-ticket-form">
+        <input type="text"
+               placeholder="Заголовок звернення"
+               [ngModel]="newTicketTitle()"
+               (ngModelChange)="newTicketTitle.set($event)"
+               class="form-input">
+        <textarea placeholder="Опис проблеми"
+                  [value]="newTicketDescription()"
+                  (input)="newTicketDescription.set($any($event).target.value)"
+                  class="form-textarea"></textarea>
+        <select class="form-select"
+                [value]="newTicketCategoryId()"
+                (change)="updateNewTicketCategory($any($event).target.value)">
+          <option *ngFor="let category of categories()" [value]="category.id">
+            {{ category.name }}
+          </option>
+        </select>
+        <button class="submit-btn" type="button" (click)="createTicket()" [disabled]="ticketCreating()">
+          {{ ticketCreating() ? 'Створення...' : 'Відправити звернення' }}
+        </button>
+      </div>
+
+      <div class="tickets-list">
+        <div *ngFor="let ticket of filteredTickets()"
+             class="ticket-item"
+             [class.selected]="selectedTicket()?.id === ticket.id"
+             (click)="selectTicket(ticket)">
+          <div class="ticket-header">
+            <strong class="ticket-title">{{ ticket.title }}</strong>
+            <span class="ticket-time">{{ ticket.createdAt | date:'short' }}</span>
+          </div>
+          <p class="ticket-author">{{ ticket.requester.fullName }}</p>
+          <span class="status-badge" [ngClass]="getStatusClass(ticket.status)">
+            {{ getStatusLabel(ticket.status) }}
+          </span>
+        </div>
+      </div>
+    </div>
+
+    <!-- Права колона: Деталі тикета -->
+    <aside class="ticket-details" *ngIf="selectedTicket()">
+      <div class="details-header">
+        <h3>{{ selectedTicket()!.title }}</h3>
+        <button class="close-btn">×</button>
+      </div>
+
+      <div class="details-content">
+        <!-- Опис -->
+        <div class="detail-section">
+          <label>Опис</label>
+          <textarea class="detail-input">{{ selectedTicket()!.description }}</textarea>
+        </div>
+
+        <!-- Категорія -->
+        <div class="detail-section">
+          <label>Категорія</label>
+          <select class="detail-select">
+            <option>{{ selectedTicket()!.category.name }}</option>
+          </select>
+        </div>
+
+        <!-- Статус кнопки -->
+        <div class="status-buttons">
+          <button *ngFor="let status of ticketStatuses"
+                  class="status-btn"
+                  [class.active]="selectedTicket()?.status === status"
+                  (click)="changeTicketStatus(status)">
+            {{ getStatusLabel(status) }}
+          </button>
+        </div>
+
+        <button class="submit-btn">Відправити</button>
+
+        <!-- Коментарі -->
+        <div class="comments-section">
+          <div *ngFor="let comment of selectedTicket()!.comments || []" class="comment">
+            <div class="comment-author">{{ comment.author.fullName }}</div>
+            <div class="comment-message">{{ comment.message }}</div>
+            <div class="comment-time">{{ comment.createdAt | date:'short' }}</div>
+          </div>
+        </div>
+
+        <!-- Форма нового коментаря -->
+        <div class="new-comment">
+          <textarea placeholder="Повідомлення..."
+                    [value]="newCommentText()"
+                    (input)="onCommentInput($event)"
+                    class="comment-input"></textarea>
+          <div class="comment-actions">
+            <button class="attach-btn">🔗 Прикріпити</button>
+            <button class="send-btn" (click)="addComment()">✓ Надіслати</button>
+          </div>
+        </div>
+      </div>
+    </aside>
+
+    <!-- Пуста права колона -->
+    <aside class="ticket-details empty" *ngIf="!selectedTicket()">
+      <div class="empty-state">
+        Оберіть тикет для перегляду
+      </div>
+    </aside>
+  </div>
+
+  <div class="loading" *ngIf="loading()">Завантаження...</div>
+</div>

@@ -1,17 +1,3 @@
-<h1>test</h1>
-
-<ul>
-  @for (note of notes(); track note.id) {
-    <li>
-      <p>id: {{note.id}}</p>
-      <p>title: {{note.title}}</p>
-      <p>description: {{note.description}}</p>
-      <p>status: {{note.status}}</p>
-      <p>category_id: {{note.category_id}}</p>
-      <p>requester_id: {{note.requester_id}}</p>
-      <p>assignedAgent_id: {{note.assignedAgent_id}}</p>
-      <p>created_at: {{note.created_at | date:'short'}}</p>
-      <p>updated_at: {{note.updated_at | date:'short'}}</p>
-    </li>
-  }
-</ul>
+<div class="app-shell">
+  <router-outlet></router-outlet>
+</div>
