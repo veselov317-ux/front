@@ -1,0 +1,85 @@
+.header {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    height: 48px;
+    padding: 0 1rem;
+    background: #fff;
+    border-radius: 12px;
+    box-shadow: 0 1px 4px rgba(0, 0, 0, 0.06);
+  
+    &__left {
+      display: flex;
+      align-items: center;
+      gap: 0.5rem;
+    }
+  
+    &__logo {
+      font-size: 1rem;
+      color: #0f172a;
+    }
+  
+    &__path {
+      font-size: 0.9rem;
+      color: #2563eb;
+    }
+  
+    &__right {
+      position: relative;
+    }
+  
+    &__user {
+      display: flex;
+      align-items: center;
+      gap: 0.25rem;
+      padding: 0.25rem 0.5rem;
+      border: none;
+      border-radius: 8px;
+      background: #1e293b;
+      color: #fff;
+      cursor: pointer;
+  
+      &:hover {
+        background: #334155;
+      }
+    }
+  
+    &__avatar {
+      font-size: 1.1rem;
+      line-height: 1;
+    }
+  
+    &__caret {
+      font-size: 0.7rem;
+    }
+  
+    &__menu {
+      position: absolute;
+      top: calc(100% + 0.5rem);
+      right: 0;
+      min-width: 160px;
+      padding: 0.25rem;
+      background: #fff;
+      border: 1px solid #e2e8f0;
+      border-radius: 10px;
+      box-shadow: 0 8px 24px rgba(0, 0, 0, 0.1);
+      z-index: 20;
+    }
+  
+    &__menu-item {
+      display: block;
+      width: 100%;
+      padding: 0.5rem 0.75rem;
+      border: none;
+      border-radius: 6px;
+      background: transparent;
+      text-align: left;
+      font-size: 0.9rem;
+      color: #0f172a;
+      cursor: pointer;
+  
+      &:hover {
+        background: #f1f5f9;
+      }
+    }
+  }

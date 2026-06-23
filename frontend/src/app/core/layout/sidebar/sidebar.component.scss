@@ -1,0 +1,55 @@
+.rail {
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    justify-content: space-between;
+    width: 64px;
+    padding: 1rem 0;
+    background: #fff;
+    border-radius: 16px;
+    box-shadow: 0 1px 4px rgba(0, 0, 0, 0.06);
+  
+    &__group {
+      display: flex;
+      flex-direction: column;
+      gap: 0.5rem;
+    }
+  
+    &__btn {
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      width: 40px;
+      height: 40px;
+      border: none;
+      border-radius: 10px;
+      background: transparent;
+      color: #64748b;
+      cursor: pointer;
+      transition: background 0.15s ease, color 0.15s ease;
+  
+      svg {
+        width: 20px;
+        height: 20px;
+      }
+  
+      &:hover {
+        background: #f1f5f9;
+        color: #0f172a;
+      }
+  
+      &--active {
+        background: #dcfce7;
+        color: #16a34a;
+      }
+  
+      &--logout {
+        color: #94a3b8;
+  
+        &:hover {
+          background: #fef2f2;
+          color: #dc2626;
+        }
+      }
+    }
+  }

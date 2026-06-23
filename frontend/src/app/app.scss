@@ -1,0 +1,28 @@
+:host {
+    display: block;
+  }
+  
+  .layout {
+    display: flex;
+    gap: 1rem;
+    min-height: 100vh;
+    padding: 1rem;
+    background: #f1f5f9;
+  
+    &__rail {
+      flex-shrink: 0;
+    }
+  
+    &__main {
+      display: flex;
+      flex-direction: column;
+      flex: 1;
+      min-width: 0;          
+      gap: 1rem;
+    }
+  
+    &__content {
+      flex: 1;
+      min-height: 0;
+    }
+  }
