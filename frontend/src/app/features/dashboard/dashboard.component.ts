@@ -1,12 +1,19 @@
-import { Component, inject, signal, computed } from '@angular/core';
-import { toSignal } from '@angular/core/rxjs-interop';
+import { DatePipe } from '@angular/common';
+import { FormBuilder, ReactiveFormsModule, Validators } from '@angular/forms';
+import { TicketCreateRequest } from '../../core/models/ticket.model';
+import { Component, inject, signal, computed, effect } from '@angular/core';
 import { TicketService } from '../../core/services/ticket.service';
-import { Ticket, TicketStatus, TicketCategory } from '../../core/models/ticket.model';
-import { STATUS_LABELS, CATEGORY_LABELS } from '../../core/models/ticket.labels';
+import { CategoryService } from '../../core/services/category.service';
+import { AuthService } from '../../core/auth/auth.service';
+import { Ticket, TicketStatus, Category } from '../../core/models/ticket.model';
+import { STATUS_LABELS } from '../../core/models/ticket.labels';
+import { RouterLink } from '@angular/router';
+
 
 @Component({
   selector: 'app-dashboard',
   standalone: true,
+  imports: [DatePipe, ReactiveFormsModule, RouterLink],
   template: `
     <div class="board">
       <!-- Колонка 1: фільтри -->
@@ -32,61 +39,97 @@ import { STATUS_LABELS, CATEGORY_LABELS } from '../../core/models/ticket.labels'
           >
             Усі
           </button>
-          @for (c of categoryFilters; track c.value) {
+          @for (c of categories(); track c.id) {
             <button
               class="cat"
-              [class.cat--active]="activeCategory() === c.value"
-              (click)="setCategory(c.value)"
+              [class.cat--active]="activeCategory() === c.id"
+              (click)="setCategory(c.id)"
             >
-              {{ c.label }}
+              {{ c.name }}
             </button>
           }
         </div>
       </div>
 
-      <!-- Колонка 2: список тікетів -->
       <div class="board__col board__col--list">
-        <input class="search" type="text" placeholder="Find..." [value]="query()" (input)="setQuery($event)" />
+        <input
+          class="search"
+          type="text"
+          placeholder="Find..."
+          [value]="search()"
+          (input)="setSearch($event)"
+        />
 
-        @for (t of filteredTickets(); track t.id) {
-          <button
-            class="ticket"
-            [class.ticket--active]="selected()?.id === t.id"
-            (click)="select(t)"
-          >
-            <div class="ticket__top">
-              <span class="ticket__id">#{{ t.id }}</span>
-              <span class="ticket__time">2 хв</span>
-            </div>
-            <div class="ticket__subject">{{ t.subject }}</div>
-            <div class="ticket__author">{{ t.author.name }}</div>
-            <div class="ticket__bottom">
-              <span class="tag">{{ categoryLabel(t.category) }}</span>
-              <span class="badge" [attr.data-status]="t.status">{{ statusLabel(t.status) }}</span>
-            </div>
-          </button>
-        } @empty {
-          <p class="empty">Нічого не знайдено</p>
+        <button class="create-btn" type="button" (click)="startCreating()">
+          Створити нове звернення <span>+</span>
+        </button>
+
+        @if (loading()) {
+          <p class="empty">Завантаження...</p>
+        } @else {
+          @for (t of tickets(); track t.id) {
+            <button
+              class="ticket"
+              [class.ticket--active]="selected()?.id === t.id"
+              (click)="select(t)"
+            >
+              <div class="ticket__top">
+                <span class="ticket__id">#{{ t.id }}</span>
+                <span class="ticket__time">{{ t.createdAt | date: 'short' }}</span>
+              </div>
+              <div class="ticket__subject">{{ t.title }}</div>
+              <div class="ticket__author">{{ t.requester.fullName }}</div>
+              <div class="ticket__bottom">
+                <span class="tag">{{ t.category.name }}</span>
+                <span class="badge" [attr.data-status]="t.status">{{ statusLabel(t.status) }}</span>
+              </div>
+            </button>
+          } @empty {
+            <p class="empty">Нічого не знайдено</p>
+          }
         }
       </div>
 
       <!-- Колонка 3: деталі -->
       <div class="board__col board__col--details">
-        @if (selected(); as t) {
+        @if (creating()) {
+          <div class="card create-form">
+            <form [formGroup]="form" (ngSubmit)="submitNew()">
+              <label class="create-form__label">Заголовок</label>
+              <input class="create-form__input" type="text" formControlName="title" />
+
+              <label class="create-form__label">Опис</label>
+              <textarea class="create-form__textarea" formControlName="description"></textarea>
+
+              <label class="create-form__label">Категорія</label>
+              <select class="create-form__input" formControlName="categoryId">
+                <option [ngValue]="null" disabled>Оберіть категорію</option>
+                @for (c of categories(); track c.id) {
+                  <option [ngValue]="c.id">{{ c.name }}</option>
+                }
+              </select>
+
+              <button class="create-form__submit" type="submit" [disabled]="form.invalid">
+                Відправити
+              </button>
+            </form>
+          </div>
+        } @else if (selected(); as t) {
           <div class="card details">
             <div class="details__head">
               <span class="ticket__id">#{{ t.id }}</span>
-              <span class="tag">{{ categoryLabel(t.category) }}</span>
+              <span class="tag">{{ t.category.name }}</span>
+              <a [routerLink]="['/tickets', t.id]" class="open-full">Відкрити →</a>
             </div>
-            <h2 class="details__subject">{{ t.subject }}</h2>
-            <p class="details__meta">{{ t.author.name }}</p>
-            <p class="details__meta">Виконавець: {{ t.assignee?.name ?? '—' }}</p>
+            <h2 class="details__subject">{{ t.title }}</h2>
+            <p class="details__meta">{{ t.requester.fullName }}</p>
+            <p class="details__meta">Виконавець: {{ t.assignedAgent?.fullName ?? '—' }}</p>
 
             <div class="chat">
               @for (c of t.comments; track c.id) {
-                <div class="msg" [class.msg--out]="c.author.role === 'agent'">
-                  <div class="msg__author">{{ c.author.name }}</div>
-                  <div class="msg__text">{{ c.text }}</div>
+                <div class="msg" [class.msg--out]="c.author.role !== 'USER'">
+                  <div class="msg__author">{{ c.author.fullName }}</div>
+                  <div class="msg__text">{{ c.message }}</div>
                 </div>
               } @empty {
                 <p class="empty">Повідомлень ще немає</p>
@@ -126,56 +169,81 @@ import { STATUS_LABELS, CATEGORY_LABELS } from '../../core/models/ticket.labels'
 })
 export class DashboardComponent {
   private ticketService = inject(TicketService);
+  private categoryService = inject(CategoryService);
+  private auth = inject(AuthService);
+  private fb = inject(FormBuilder);
 
-  private tickets = toSignal(this.ticketService.getTickets(), { initialValue: [] as Ticket[] });
+  creating = signal(false);
+
+  form = this.fb.nonNullable.group({
+    title: ['', Validators.required],
+    description: ['', Validators.required],
+    categoryId: [null as number | null, Validators.required],
+  });
+
+  startCreating() {
+    this.selected.set(null);
+    this.form.reset({ title: '', description: '', categoryId: null });
+    this.creating.set(true);
+  }
+
+  submitNew() {
+    if (this.form.invalid) {
+      this.form.markAllAsTouched();
+      return;
+    }
+    const request = this.form.getRawValue() as TicketCreateRequest;
+
+    this.ticketService.createTicket(request).subscribe((created) => {
+      this.creating.set(false);
+      this.ticketService.getTickets().subscribe((list) => {
+        this.tickets.set(list);
+        this.selected.set(created);
+      });
+    });
+  }
+
+  tickets = signal<Ticket[]>([]);
+  categories = signal<Category[]>([]);
+  loading = signal(false);
 
   activeStatus = signal<TicketStatus | 'all'>('all');
-  activeCategory = signal<TicketCategory | null>(null);
-  query = signal('');
+  activeCategory = signal<number | null>(null);
+  search = signal('');
   selected = signal<Ticket | null>(null);
-
   draft = signal('');
 
-  setDraft(e: Event) {
-    this.draft.set((e.target as HTMLTextAreaElement).value);
-  }
-
-  send(ticket: Ticket) {
-    const text = this.draft().trim();
-    if (!text) return;
-
-    this.ticketService.addComment(ticket.id, text).subscribe((updated) => {
-      if (updated) {
-        this.selected.set({ ...updated, comments: [...updated.comments] });
-      }
-      this.draft.set('');
-    });
-  }
-  
   readonly statusFilters: { value: TicketStatus | 'all'; label: string }[] = [
     { value: 'all', label: 'Усі' },
-    { value: 'in_progress', label: 'В роботі' },
-    { value: 'waiting', label: 'Очікуються' },
-    { value: 'closed', label: 'Закриті' },
+    { value: 'IN_PROGRESS', label: 'В роботі' },
+    { value: 'WAITING_FOR_USER', label: 'Очікуються' },
+    { value: 'CLOSED', label: 'Закриті' },
   ];
 
-  readonly categoryFilters = (Object.keys(CATEGORY_LABELS) as TicketCategory[]).map((value) => ({
-    value,
-    label: CATEGORY_LABELS[value],
-  }));
+  constructor() {
+    this.categoryService.getCategories().subscribe((cats) => this.categories.set(cats));
 
-  filteredTickets = computed(() => {
-    const status = this.activeStatus();
-    const category = this.activeCategory();
-    const q = this.query().toLowerCase().trim();
+    effect(() => {
+      const status = this.activeStatus();
+      const categoryId = this.activeCategory();
+      const search = this.search();
 
-    return this.tickets().filter((t) => {
-      if (status !== 'all' && t.status !== status) return false;
-      if (category !== null && t.category !== category) return false;
-      if (q && !t.subject.toLowerCase().includes(q)) return false;
-      return true;
+      this.loading.set(true);
+      this.ticketService
+        .getTickets({
+          status: status === 'all' ? null : status,
+          categoryId,
+          search,
+        })
+        .subscribe({
+          next: (list) => {
+            this.tickets.set(list);
+            this.loading.set(false);
+          },
+          error: () => this.loading.set(false),
+        });
     });
-  });
+  }
 
   countByStatus(value: TicketStatus | 'all'): number {
     const all = this.tickets();
@@ -183,10 +251,26 @@ export class DashboardComponent {
   }
 
   setStatus(v: TicketStatus | 'all') { this.activeStatus.set(v); }
-  setCategory(v: TicketCategory | null) { this.activeCategory.set(v); }
-  setQuery(e: Event) { this.query.set((e.target as HTMLInputElement).value); }
-  select(t: Ticket) { this.selected.set(t); }
+  setCategory(v: number | null) { this.activeCategory.set(v); }
+  setSearch(e: Event) { this.search.set((e.target as HTMLInputElement).value); }
+  select(t: Ticket) {
+    this.creating.set(false);
+    this.selected.set(t);
+  }
+  setDraft(e: Event) { this.draft.set((e.target as HTMLTextAreaElement).value); }
+
+  send(ticket: Ticket) {
+    const message = this.draft().trim();
+    if (!message) return;
+
+    this.ticketService.addComment(ticket.id, message).subscribe((comment) => {
+      const updated = { ...ticket, comments: [...ticket.comments, comment] };
+      this.selected.set(updated);
+    
+      this.tickets.update((list) => list.map((t) => (t.id === ticket.id ? updated : t)));
+      this.draft.set('');
+    });
+  }
 
   statusLabel(s: TicketStatus) { return STATUS_LABELS[s]; }
-  categoryLabel(c: TicketCategory) { return CATEGORY_LABELS[c]; }
 }

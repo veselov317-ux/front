@@ -123,11 +123,11 @@
     font-weight: 600;
     color: #fff;
   
-    &[data-status='open']        { background: #64748b; }
-    &[data-status='in_progress'] { background: #4f46e5; }
-    &[data-status='waiting']     { background: #f59e0b; }
-    &[data-status='resolved']    { background: #16a34a; }
-    &[data-status='closed']      { background: #94a3b8; }
+    &[data-status='OPEN']             { background: #64748b; }
+    &[data-status='IN_PROGRESS']      { background: #4f46e5; }
+    &[data-status='WAITING_FOR_USER'] { background: #f59e0b; }
+    &[data-status='RESOLVED']         { background: #16a34a; }
+    &[data-status='CLOSED']           { background: #94a3b8; }
   }
   
   .details {
@@ -217,4 +217,71 @@
       &:hover { background: #16a34a; }
       &:disabled { background: #cbd5e1; cursor: not-allowed; }
     }
+  }
+
+  .create-btn {
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    gap: 0.5rem;
+    padding: 0.7rem;
+    border: none;
+    border-radius: 12px;
+    background: #4ade80;
+    color: #fff;
+    font-size: 0.9rem;
+    font-weight: 600;
+    cursor: pointer;
+  
+    &:hover { background: #22c55e; }
+    span { font-size: 1.1rem; }
+  }
+  
+  .create-form {
+    padding: 1.25rem;
+  
+    form { display: flex; flex-direction: column; }
+  
+    &__label {
+      margin-bottom: 0.3rem;
+      font-size: 0.82rem;
+      color: #64748b;
+    }
+  
+    &__input,
+    &__textarea {
+      margin-bottom: 0.9rem;
+      padding: 0.6rem 0.75rem;
+      border: 1px solid #e2e8f0;
+      border-radius: 10px;
+      font: inherit;
+      font-size: 0.9rem;
+      outline: none;
+  
+      &:focus { border-color: #22c55e; }
+    }
+  
+    &__textarea { resize: vertical; min-height: 80px; }
+  
+    &__submit {
+      padding: 0.7rem;
+      border: none;
+      border-radius: 10px;
+      background: #4ade80;
+      color: #fff;
+      font-size: 0.9rem;
+      font-weight: 600;
+      cursor: pointer;
+  
+      &:hover { background: #22c55e; }
+      &:disabled { background: #cbd5e1; cursor: not-allowed; }
+    }
+  }
+  
+  .open-full {
+    margin-left: auto;
+    font-size: 0.8rem;
+    color: #16a34a;
+    text-decoration: none;
+    &:hover { text-decoration: underline; }
   }

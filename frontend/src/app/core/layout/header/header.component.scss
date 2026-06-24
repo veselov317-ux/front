@@ -7,7 +7,16 @@
     background: #fff;
     border-radius: 12px;
     box-shadow: 0 1px 4px rgba(0, 0, 0, 0.06);
-  
+
+    &__name {
+      font-size: 0.85rem;
+      color: #fff;
+      max-width: 140px;
+      overflow: hidden;
+      text-overflow: ellipsis;
+      white-space: nowrap;
+    } 
+    
     &__left {
       display: flex;
       align-items: center;

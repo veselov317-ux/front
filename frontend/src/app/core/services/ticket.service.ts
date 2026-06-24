@@ -1,52 +1,58 @@
-import { Injectable } from '@angular/core';
-import { Observable, of, delay, map } from 'rxjs';
-import { Ticket, TicketStatus, TicketComment } from '../models/ticket.model';
-import { MOCK_TICKETS, MOCK_USERS } from './mock-data';
+import { Injectable, inject } from '@angular/core';
+import { HttpClient, HttpParams } from '@angular/common/http';
+import { Observable, map } from 'rxjs';
+import { API_BASE_URL } from '../api.config';
+import {
+  Ticket,
+  TicketStatus,
+  Comment,
+  TicketCreateRequest,
+  TicketUpdateRequest,
+} from '../models/ticket.model';
 
 @Injectable({ providedIn: 'root' })
 export class TicketService {
-  private tickets: Ticket[] = structuredClone(MOCK_TICKETS);
+  private http = inject(HttpClient);
+  private base = `${API_BASE_URL}/tickets`;
 
-  getTickets(): Observable<Ticket[]> {
-    return of(this.tickets).pipe(delay(300));
-  }
+  getTickets(filters?: {
+    status?: TicketStatus | null;
+    categoryId?: number | null;
+    search?: string;
+  }): Observable<Ticket[]> {
+    let params = new HttpParams();
+    if (filters?.status) params = params.set('status', filters.status);
+    if (filters?.categoryId) params = params.set('categoryId', filters.categoryId);
+    if (filters?.search) params = params.set('search', filters.search);
 
-  getTicketById(id: number): Observable<Ticket | undefined> {
-    return of(this.tickets.find((t) => t.id === id)).pipe(delay(300));
-  }
-
-  getStatusCounts(): Observable<Record<TicketStatus | 'all', number>> {
-    return this.getTickets().pipe(
-      map((tickets) => ({
-        all: tickets.length,
-        open: tickets.filter((t) => t.status === 'open').length,
-        in_progress: tickets.filter((t) => t.status === 'in_progress').length,
-        waiting: tickets.filter((t) => t.status === 'waiting').length,
-        resolved: tickets.filter((t) => t.status === 'resolved').length,
-        closed: tickets.filter((t) => t.status === 'closed').length,
-      })),
+    return this.http.get<Ticket[] | { items: Ticket[] }>(this.base, { params }).pipe(
+      map((res) => (Array.isArray(res) ? res : res.items)),
     );
   }
 
-  updateStatus(id: number, status: TicketStatus): Observable<Ticket | undefined> {
-    const ticket = this.tickets.find((t) => t.id === id);
-    if (ticket) {
-      ticket.status = status;
-    }
-    return of(ticket).pipe(delay(200));
+  getTicketById(id: number): Observable<Ticket> {
+    return this.http.get<Ticket>(`${this.base}/${id}`);
   }
 
-  addComment(id: number, text: string): Observable<Ticket | undefined> {
-    const ticket = this.tickets.find((t) => t.id === id);
-    if (!ticket) return of(undefined);
-  
-    const comment: TicketComment = {
-      id: crypto.randomUUID(),
-      author: MOCK_USERS.agent,
-      text,
-      createdAt: new Date().toISOString(),
-    };
-    ticket.comments.push(comment);
-    return of(ticket).pipe(delay(200));
+  createTicket(request: TicketCreateRequest): Observable<Ticket> {
+    return this.http.post<Ticket>(this.base, request);
+  }
+
+  updateTicket(
+    id: number,
+    request: { title?: string; description?: string; categoryId?: number },
+  ): Observable<Ticket> {
+    return this.http.patch<Ticket>(`${this.base}/${id}`, request);
+  }
+
+  updateWorkflow(
+    id: number,
+    request: { status?: TicketStatus; assignedAgentId?: number },
+  ): Observable<Ticket> {
+    return this.http.patch<Ticket>(`${this.base}/${id}/workflow`, request);
+  }
+
+  addComment(id: number, message: string): Observable<Comment> {
+    return this.http.post<Comment>(`${this.base}/${id}/comments`, { message });
   }
 }

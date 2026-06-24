@@ -1,5 +1,6 @@
-import { Component } from '@angular/core';
-import { RouterLink, RouterLinkActive } from '@angular/router';
+import { Component, inject } from '@angular/core';
+import { Router, RouterLink, RouterLinkActive } from '@angular/router';
+import { AuthService } from '../../auth/auth.service';
 
 interface NavItem {
   label: string;
@@ -45,7 +46,7 @@ interface NavItem {
         }
       </div>
 
-      <button class="rail__btn rail__btn--logout" type="button" title="Вийти" aria-label="Вийти">
+      <button class="rail__btn rail__btn--logout" type="button" title="Вийти" aria-label="Вийти" (click)="logout()">
         <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
           <path d="M9 21H5a2 2 0 0 1-2-2V5a2 2 0 0 1 2-2h4"></path>
           <path d="M16 17l5-5-5-5M21 12H9"></path>
@@ -56,6 +57,14 @@ interface NavItem {
   styleUrl: './sidebar.component.scss',
 })
 export class SidebarComponent {
+  private auth = inject(AuthService);
+  private router = inject(Router);
+
+  logout(): void {
+    this.auth.logout();
+    this.router.navigate(['/login']);
+  }
+  
   readonly navItems: NavItem[] = [
     { label: 'Звернення', icon: 'tickets', route: '/tickets' },
     { label: 'Профіль', icon: 'profile', route: '/profile' },

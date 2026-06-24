@@ -2,6 +2,7 @@ import { Component, inject } from '@angular/core';
 import { Router, NavigationEnd } from '@angular/router';
 import { AsyncPipe } from '@angular/common';
 import { filter, map, startWith } from 'rxjs';
+import { AuthService } from '../../auth/auth.service';
 
 @Component({
   selector: 'app-header',
@@ -17,6 +18,7 @@ import { filter, map, startWith } from 'rxjs';
       <div class="header__right">
         <button class="header__user" type="button" (click)="toggleMenu()">
           <span class="header__avatar">👤</span>
+          <span class="header__name">{{ user()?.fullName }}</span>
           <span class="header__caret">▾</span>
         </button>
 
@@ -24,7 +26,7 @@ import { filter, map, startWith } from 'rxjs';
           <div class="header__menu">
             <button class="header__menu-item" type="button">Профіль</button>
             <button class="header__menu-item" type="button">Налаштування</button>
-            <button class="header__menu-item" type="button">Вийти</button>
+            <button class="header__menu-item" type="button" (click)="logout()">Вийти</button>
           </div>
         }
       </div>
@@ -34,6 +36,8 @@ import { filter, map, startWith } from 'rxjs';
 })
 export class HeaderComponent {
   private router = inject(Router);
+  private auth = inject(AuthService);
+  user = this.auth.currentUser;
 
   menuOpen = false;
 
@@ -43,6 +47,12 @@ export class HeaderComponent {
     startWith(this.router.url),
   );
 
+  logout(): void {
+    this.auth.logout();
+    this.menuOpen = false;
+    this.router.navigate(['/login']);
+  }
+  
   toggleMenu(): void {
     this.menuOpen = !this.menuOpen;
   }

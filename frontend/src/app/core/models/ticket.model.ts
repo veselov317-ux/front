@@ -1,53 +1,72 @@
 export type TicketStatus =
-  | 'open'
-  | 'in_progress'
-  | 'waiting'
-  | 'resolved'
-  | 'closed';
+  | 'OPEN'
+  | 'IN_PROGRESS'
+  | 'WAITING_FOR_USER'
+  | 'RESOLVED'
+  | 'CLOSED';
 
-export type TicketPriority = 'low' | 'medium' | 'high' | 'critical';
-
-export type TicketCategory =
-  | 'account'
-  | 'software'
-  | 'hardware'
-  | 'network'
-  | 'other';
-
-export type UserRole = 'user' | 'agent';
+export type Role = 'USER' | 'AGENT' | 'ADMIN';
 
 export interface User {
-  id: string;
-  name: string;
-  role: UserRole;
-}
-
-export interface TicketComment {
-  id: string;
-  author: User;
-  text: string;
+  id: number;
+  fullName: string;
+  email: string;
+  role: Role;
+  enabled: boolean;
   createdAt: string;
 }
 
-export interface AuditEntry {
-  id: string;
-  field: 'status' | 'priority' | 'assignee';
-  from: string;
-  to: string;
-  changedBy: User;
-  changedAt: string;
+export interface Category {
+  id: number;
+  name: string;
+  description: string;
+  active: boolean;
+}
+
+export interface Comment {
+  id: number;
+  message: string;
+  author: User;
+  createdAt: string;
 }
 
 export interface Ticket {
   id: number;
-  subject: string;
+  title: string;
   description: string;
   status: TicketStatus;
-  priority: TicketPriority;
-  category: TicketCategory;
-  author: User;
-  assignee: User | null;
+  category: Category;
+  requester: User;
+  assignedAgent: User | null;
+  comments: Comment[];
   createdAt: string;
-  comments: TicketComment[];
-  audit: AuditEntry[];
+  updatedAt: string;
+}
+
+export interface LoginRequest {
+  email: string;
+  password: string;
+}
+
+export interface RegisterRequest {
+  fullName: string;
+  email: string;
+  password: string;
+}
+
+export interface TicketCreateRequest {
+  title: string;
+  description: string;
+  categoryId: number;
+}
+
+export interface TicketUpdateRequest {
+  status?: TicketStatus;
+  assignedAgentId?: number;
+}
+
+export interface AuthResponse {
+  token: string;
+  tokenType: string;
+  user: User;
 }
