@@ -114,15 +114,13 @@
         <!-- Опис -->
         <div class="detail-section">
           <label>Опис</label>
-          <textarea class="detail-input">{{ selectedTicket()!.description }}</textarea>
+          <p>{{ selectedTicket()!.description }}</p>
         </div>
 
         <!-- Категорія -->
         <div class="detail-section">
           <label>Категорія</label>
-          <select class="detail-select">
-            <option>{{ selectedTicket()!.category.name }}</option>
-          </select>
+          <p>{{ selectedTicket()!.category.name }}</p>
         </div>
 
         <!-- Статус кнопки -->
@@ -134,8 +132,6 @@
             {{ getStatusLabel(status) }}
           </button>
         </div>
-
-        <button class="submit-btn">Відправити</button>
 
         <!-- Коментарі -->
         <div class="comments-section">

@@ -45,6 +45,10 @@ export class ApiService {
     return this.http.post<TicketResponse>(`${API_BASE}/tickets`, payload, this.getHeaders());
   }
 
+  updateTicketStatus(ticketId: number, status: TicketResponse['status']): Observable<TicketResponse> {
+    return this.http.patch<TicketResponse>(`${API_BASE}/tickets/${ticketId}`, { "status": status }, this.getHeaders());
+  }
+
   addComment(ticketId: number, payload: CommentCreateRequest): Observable<void> {
     return this.http.post<void>(`${API_BASE}/tickets/${ticketId}/comments`, payload, this.getHeaders());
   }

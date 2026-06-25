@@ -137,6 +137,8 @@ export class DashboardComponent implements OnInit {
     );
     this.filteredTickets.set(updatedFiltered);
 
+    this.api.updateTicketStatus(ticket.id, status); 
+
     if (this.selectedStatus() !== 'ALL' && this.selectedStatus() !== status) {
       this.applyFilters();
     }
