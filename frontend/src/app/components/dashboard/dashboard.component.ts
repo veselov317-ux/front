@@ -37,9 +37,11 @@ export class DashboardComponent implements OnInit {
 
   protected readonly statuses = [
     { id: 'ALL', name: 'Усі' },
+    { id: 'OPEN', name: 'Відкриті' },
     { id: 'IN_PROGRESS', name: 'В роботі' },
     { id: 'WAITING_FOR_USER', name: 'Очікуються' },
-    { id: 'CLOSED', name: 'Закрити' }
+    { id: 'RESOLVED', name: 'Вирішені' },
+    { id: 'CLOSED', name: 'Закриті' }
   ];
 
   protected readonly ticketStatuses: TicketResponse['status'][] = [
@@ -229,6 +231,10 @@ export class DashboardComponent implements OnInit {
     return this.authService.user()?.fullName ?? '';
   }
 
+  protected get userRole(): string {
+    return this.authService.user()?.role ?? '';
+  }
+
   protected getStatusClass(status: string): string {
     const statusMap: Record<string, string> = {
       'OPEN': 'open',
@@ -242,7 +248,7 @@ export class DashboardComponent implements OnInit {
 
   protected getStatusLabel(status: string): string {
     const statusMap: Record<string, string> = {
-      'OPEN': 'Відкрити',
+      'OPEN': 'Відкритий',
       'IN_PROGRESS': 'В роботі',
       'WAITING_FOR_USER': 'Очікування користувача',
       'RESOLVED': 'Вирішено',

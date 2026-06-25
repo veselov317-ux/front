@@ -125,12 +125,17 @@
 
         <!-- Статус кнопки -->
         <div class="status-buttons">
-          <button *ngFor="let status of ticketStatuses"
-                  class="status-btn"
-                  [class.active]="selectedTicket()?.status === status"
-                  (click)="changeTicketStatus(status)">
-            {{ getStatusLabel(status) }}
-          </button>
+          @if (userRole === 'ADMIN') {
+            <button *ngFor="let status of ticketStatuses"
+                    class="status-btn"
+                    [class.active]="selectedTicket()?.status === status"
+                    (click)="changeTicketStatus(status)">
+              {{ getStatusLabel(status) }}
+            </button>
+          }
+          @else {
+            <p>Статус: {{ getStatusLabel(selectedTicket()!.status) }}</p>
+          }
         </div>
 
         <!-- Коментарі -->
