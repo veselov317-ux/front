@@ -109,6 +109,10 @@ export class DashboardComponent implements OnInit {
     }
   }
 
+  protected deselectTicket(): void {
+    this.selectedTicket.set(null);
+  }
+
   protected toggleCreateTicket(): void {
     this.createTicketMode.set(!this.createTicketMode());
     if (!this.newTicketCategoryId() && this.categories().length) {

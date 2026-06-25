@@ -107,7 +107,7 @@
     <aside class="ticket-details" *ngIf="selectedTicket()">
       <div class="details-header">
         <h3>{{ selectedTicket()!.title }}</h3>
-        <button class="close-btn">×</button>
+        <button class="close-btn" (click)="deselectTicket()">×</button>
       </div>
 
       <div class="details-content">
